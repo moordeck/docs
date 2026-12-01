@@ -2,7 +2,7 @@
 
 Canonical web documentation: <https://moordeck.com/docs>
 
-Moordeck Desktop and the Linux headless runner expose a standard HTTP REST Local API on `http://127.0.0.1:9112`. Pass `Authorization: Bearer <MOORDECK_API_KEY>` (available inside the desktop client).
+Moordeck Desktop and the Linux headless daemon (`mdkd`) expose a standard HTTP REST Local API and 12-tool Local MCP server on `http://127.0.0.1:9112`. Pass `Authorization: Bearer <MOORDECK_API_KEY>` (available inside the desktop client).
 
 ---
 
@@ -57,31 +57,35 @@ curl -s -X POST http://127.0.0.1:9112/api/v1/browser/start \
 
 | Methods | Path | Description |
 |---|---|---|
-| `POST` | `/api/v1/browser/start` | Launch an isolated profile and return `wsEndpoint` + `httpEndpoint` |
+| `POST` | `/mcp` | 12-tool Streamable HTTP Local MCP server (Zero-CDP Native IPC, SoM, Flows, NetTap) |
+| `POST` | `/api/v1/browser/start` | Launch an isolated workspace (`mode: "agent"` or `cdp: true`) and return session endpoints |
 | `POST` | `/api/v1/browser/stop` | Gracefully close a browser window and save local state |
-| `GET` | `/api/v1/browser/active` | List running browser windows and CDP endpoints |
+| `GET` | `/api/v1/browser/active` | List running browser windows and active endpoints |
 | `POST` | `/api/v1/browser/arrange` | Tile or arrange open desktop windows (`grid`, `columns`) |
-| `GET`, `POST`, `DELETE` | `/api/v1/profiles` | List, create, or delete isolated browser profiles |
-| `GET`, `POST`, `DELETE` | `/api/v1/groups` | Manage profile organization groups |
+| `GET`, `POST`, `DELETE` | `/api/v1/profiles` | List, create, or delete isolated browser workspaces |
+| `GET`, `POST`, `DELETE` | `/api/v1/groups` | Manage workspace organization groups |
 | `GET`, `POST`, `DELETE` | `/api/v1/proxies` | Store and manage HTTP, HTTPS, and SOCKS5 proxies |
 | `GET`, `POST`, `PATCH`, `DELETE` | `/api/v1/extensions` | Configure default browser extensions |
 | `GET` | `/api/v1/status` | Read local daemon health, active count, and plan concurrency |
-| `GET`, `POST` | `/api/v1/browser/check` | Run built-in fingerprint & alignment verification |
+| `GET`, `POST` | `/api/v1/browser/check` | Run built-in environment & alignment verification |
 
 ---
 
 ## `mdk` CLI Cheatsheet
 
 ```bash
-# Check client & signed anti-detect kernel updates
+# Check client & signed isolated Chromium kernel updates
 mdk updates check && mdk kernels update
 
-# Launch profile #1 in headed mode with CDP enabled
+# Launch workspace #1 in Zero-CDP agent mode with NetTap tracing
+mdk browser start --serial 1 --mode agent --trace-net --json
+
+# Launch workspace #1 in headed mode with Playwright CDP enabled
 mdk browser start --serial 1 --cdp --headless false
 
 # Tile open windows into a 2-column grid
 mdk browser arrange --layout grid --columns 2
 
-# Stop profile #1 cleanly
+# Stop workspace #1 cleanly
 mdk browser stop --serial 1
 ```
